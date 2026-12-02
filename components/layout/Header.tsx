@@ -30,8 +30,8 @@ export default function Header({ data = site.header, brand = site.brand }: { dat
             width={57}
             height={48}
             alt={brand.logoAlt}
-            priority
-            className="h-12 w-[57px] object-contain"
+            loading="eager"
+            className="h-auto w-[57px] object-contain"
           />
         </Link>
 

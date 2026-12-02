@@ -29,11 +29,11 @@ export default function Footer({ data = site.footer, brand = site.brand }: { dat
             >
               <Image
                 src={brand.logo}
-                width={48}
+                width={57}
                 height={48}
                 loading="lazy"
                 alt={brand.logoAlt}
-                className="h-12 w-[57px] object-contain"
+                className="h-auto w-[57px] object-contain"
               />
             </Link>
 

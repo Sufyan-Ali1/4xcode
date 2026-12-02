@@ -6,7 +6,7 @@ export const pageMetadata = {
     title: "Software Development Agency for Growing Businesses | 4xCode",
     description: "4xCode is a software development agency building custom software, websites, mobile apps, SaaS platforms and AI automation, plus a ready-made garage system.",
     icons: {
-      icon: "./favicon.ico",
+      icon: "/favicon.ico",
     },
     alternates: {
       canonical: "https://www.4xcode.com",

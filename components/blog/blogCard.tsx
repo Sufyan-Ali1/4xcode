@@ -29,7 +29,7 @@ const BlogGrid: FC<Props> = ({ blogs }) => {
       {/* GRID CONTAINER */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 auto-rows-fr">
         {visibleBlogs.map((blog,index) => (
-          <SingleCard blog={blog} key={index} />
+          <SingleCard blog={blog} eager={index === 0} key={index} />
         ))}
       </div>
       {hasMore && (

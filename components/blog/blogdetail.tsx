@@ -58,7 +58,7 @@ export default function BlogDetailPage({ blog }: { blog: Blog }) {
                   width={1600}
                   height={800}
                   className="w-full h-auto object-cover"
-                  priority
+                  loading="eager"
                 />
               </div>
             )}

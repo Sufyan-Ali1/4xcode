@@ -4,7 +4,7 @@ import { entranceOffset, entranceTransition, interactionTransition, revealViewpo
 
 import { spaceGrotesk } from "@/lib/fonts";
 
-import React, { useState, ChangeEvent, FormEvent } from "react";
+import React, { useEffect, useState, ChangeEvent, FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSafeReducedMotion } from "../../utils/useSafeReducedMotion";
 import RefreshIcon from "@mui/icons-material/Refresh";
@@ -34,10 +34,18 @@ export default function ContactForm({ variant = "default" }: ContactFormProps) {
   });
 
   const isSidebar = variant === "sidebar";
-const [captcha, setCaptcha] = useState({
-  first: Math.floor(Math.random() * 9) + 1,
-  second: Math.floor(Math.random() * 9) + 1,
-});
+const [captcha, setCaptcha] = useState<{ first: number; second: number } | null>(null);
+
+useEffect(() => {
+  // Generate the challenge after hydration so the initial server and client text match.
+  const frame = requestAnimationFrame(() => {
+    setCaptcha({
+      first: Math.floor(Math.random() * 9) + 1,
+      second: Math.floor(Math.random() * 9) + 1,
+    });
+  });
+  return () => cancelAnimationFrame(frame);
+}, []);
 
 const [captchaAnswer, setCaptchaAnswer] = useState("");
 const [captchaError, setCaptchaError] = useState("");
@@ -58,7 +66,7 @@ const [captchaError, setCaptchaError] = useState("");
     else if (name === "captcha") {
   setCaptchaAnswer(value);
 
-  if (Number(value) !== captcha.first + captcha.second) {
+  if (captcha && Number(value) !== captcha.first + captcha.second) {
     setCaptchaError("Incorrect answer");
   } else {
     setCaptchaError("");
@@ -72,6 +80,7 @@ const [captchaError, setCaptchaError] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!captcha) return;
     const correctAnswer = captcha.first + captcha.second;
     if (!captchaAnswer.trim()) {
     setCaptchaError("Please enter the answer.");
@@ -238,7 +247,7 @@ const [captchaError, setCaptchaError] = useState("");
 <div>
  <div className="flex items-center gap-2 md:gap-3 lg:gap-4 w-full rounded-[22px] border border-[#f51d31]/40 px-5 py-4">
   <span className="text-base text-xs sm:text-sm md:text-md lg:text-lg font-semibold text-[white] whitespace-nowrap">
-    What is {captcha.first} + {captcha.second}?
+    {captcha ? `What is ${captcha.first} + ${captcha.second}?` : "Loading challenge…"}
   </span>
 
   <div className="flex items-center gap-3 flex-1">
@@ -249,6 +258,7 @@ const [captchaError, setCaptchaError] = useState("");
       onChange={handleInputChange}
       placeholder={isSidebar ? undefined : "Your answer"}
       aria-label="CAPTCHA answer"
+      disabled={!captcha || isSubmitting}
       inputMode="numeric"
       className="w-full h-12 rounded-[18px] border border-[#f51d31]/40 bg-black px-4 text-center text-base text-white outline-none transition-all placeholder-white/50 focus:border-[#f51d31]/40 focus:ring-2 focus:ring-[#f51d31]/20"
     />
@@ -289,7 +299,7 @@ onClick={() => {
               >
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !captcha}
                   className="group inline-flex h-10 md:h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#f51d31] py-2.5 px-6 text-xs sm:text-sm font-semibold text-white shadow-md hover:bg-[#ed1c20] transition-all duration-200 cursor-pointer box-border disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <SendIcon style={{ fontSize: 14 }} />

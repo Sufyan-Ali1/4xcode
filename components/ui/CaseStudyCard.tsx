@@ -3,6 +3,7 @@
 import { entranceOffset, entranceTransition, revealViewport } from "@/utils/motion";
 
 import defaults from "@/data/landing-defaults.json";
+import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import { CaseStudy } from "../../types/index";
 import { CaseStudyItem } from "../../components/caseStudy/WorkGrid";
@@ -16,7 +17,7 @@ interface CaseStudyCardProps {
   labels?: typeof defaults.caseStudyCard;
 }
 
-export function CaseStudyCard({ project, showCategory = false, showLinkCaption = true, labels = defaults.caseStudyCard }: CaseStudyCardProps) {
+export function CaseStudyCard({ project, index, showCategory = false, showLinkCaption = true, labels = defaults.caseStudyCard }: CaseStudyCardProps) {
   const reduced = useSafeReducedMotion();
   const displayTitle =
     project?.heading || project?.title || labels.titleFallback;
@@ -50,12 +51,14 @@ export function CaseStudyCard({ project, showCategory = false, showLinkCaption =
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent z-1 pointer-events-none" />
 
           {project?.image ? (
-            <img
+            <Image
               src={project.image}
               alt={displayTitle}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
               /* ✅ object-cover fills the aspect box uniformly, while object-center balances the left/right/top/bottom margins safely */
-              className="h-full w-full object-cover object-center opacity-90 md:opacity-80 transition-opacity duration-200 group-hover:opacity-100"
-              loading="lazy"
+              className="object-cover object-center opacity-90 md:opacity-80 transition-opacity duration-200 group-hover:opacity-100"
+              loading={index === 0 ? "eager" : "lazy"}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-zinc-950">

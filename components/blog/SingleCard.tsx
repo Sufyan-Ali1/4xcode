@@ -12,6 +12,7 @@ type Blog = {
 
 interface SingleCardProps {
   blog: Blog;
+  eager?: boolean;
 }
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -30,7 +31,7 @@ function BlogDate({ value }: { value?: string }) {
     </time>
   );
 }
-export default function SingleCard({ blog }: SingleCardProps) {
+export default function SingleCard({ blog, eager = false }: SingleCardProps) {
     return(
 <Reveal className="h-full">
 <Link
@@ -45,6 +46,7 @@ export default function SingleCard({ blog }: SingleCardProps) {
                   src={blog.image}
                   alt={blog.title}
                   fill
+                  loading={eager ? "eager" : "lazy"}
                   sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1200px) 33vw, 371px"
                   className="object-contain opacity-90 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
                 />

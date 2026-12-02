@@ -176,9 +176,9 @@ export default function ThankYouPage() {
               <Image
           src="/assets/logo1.webp"
                 height={48}
-                width={48}
+                width={57}
                 alt="4xcode logo"
-                className="block h-12 w-[57px] object-contain"
+                className="block h-auto w-[57px] object-contain"
               />
             </Link>
             <div className="flex flex-col">

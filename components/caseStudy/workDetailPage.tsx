@@ -4,71 +4,56 @@ import { revealViewport } from "@/utils/motion";
 
 import { spaceGrotesk, inter } from "@/lib/fonts";
 
-import React, { useMemo, useEffect, useState } from "react";
+import React, { useMemo, useCallback, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { Reveal } from "../../utils/AnimationReveal";
 import { CaseStudyImage } from "../ui/CaseStudyImage";
 import CaseStudydefaultImg from "../../public/assets/caseStudy.webp";
-import type { CaseStudy } from "../../types/index";
+import type { CaseStudy } from "@/lib/caseStudyApi";
 import KeyboardBackspaceIcon from "@mui/icons-material/KeyboardBackspace";
 
 import { BookDemoCallout } from "./BookDemoCallout";
-import styles from "./workModule.module.css";
+import styles from "../blog/blog.module.css";
+import { cleanBlogContent } from "@/utils/htmlSanitizer";
 
 interface CaseStudyDetailProps {
-  study: CaseStudy | any;
+  study: CaseStudy;
 }
 
 interface ParsedSection {
   id: number;
   title: string;
-  htmlContent: string;
 }
 
 export default function WorkDetail({ study }: CaseStudyDetailProps) {
   const reduced = useReducedMotion();
   const [sections, setSections] = useState<ParsedSection[]>([]);
+  const cleanContent = useMemo(() => cleanBlogContent(study?.content || ""), [study?.content]);
 
   const heroImage = useMemo(() => {
     if (study?.images && study.images.length > 0) {
       return study.images[0].image;
     }
-    return study?.image || CaseStudydefaultImg;
+    return study?.image || CaseStudydefaultImg.src;
   }, [study]);
 
-  useEffect(() => {
-    if (!study?.content) return;
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(study.content, "text/html");
-
-    const headings = doc.querySelectorAll("h2");
+  const indexContent = useCallback((article: HTMLElement | null) => {
+    if (!article) return;
+    const headings = article.querySelectorAll("h2, h3");
     const parsed: ParsedSection[] = [];
 
-    headings.forEach((heading, idx) => {
-      const rawText = heading.textContent || "";
-      const cleanTitle = rawText.replace(/^\d+\.\s*/, "").trim();
+    headings.forEach((heading) => {
+      const title = heading.textContent?.trim();
+      if (!title) return;
 
-      // Skip rendering the manual "Book Your Free Demo" if it appears in the raw payload
-      if (!cleanTitle || cleanTitle.toLowerCase().includes("book your free demo")) return;
-
-      let htmlContent = "";
-      let nextNode = heading.nextElementSibling;
-      while (nextNode && nextNode.tagName !== "H2") {
-        htmlContent += nextNode.outerHTML;
-        nextNode = nextNode.nextElementSibling;
-      }
-
-      parsed.push({
-        id: idx + 1,
-        title: cleanTitle,
-        htmlContent: htmlContent,
-      });
+      const id = parsed.length + 1;
+      heading.id = `case-study-heading-${id}`;
+      parsed.push({ id, title });
     });
 
     setSections(parsed);
-  }, [study?.content]);
+  }, []);
 
   const { containerVariants } = useMemo(() => {
     const container: Variants = {
@@ -81,7 +66,7 @@ export default function WorkDetail({ study }: CaseStudyDetailProps) {
   }, []);
 
   const scrollToSection = (sectionId: number) => {
-    const target = document.getElementById(`section-${sectionId}`);
+    const target = document.getElementById(`case-study-heading-${sectionId}`);
     if (target) {
       const offset = 24;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
@@ -129,7 +114,7 @@ export default function WorkDetail({ study }: CaseStudyDetailProps) {
 
               <Reveal>
                 <h1 className={`${spaceGrotesk.className} text-3xl font-bold tracking-tight leading-tight sm:text-4xl md:text-[44px]`}>
-                  {study.title || study.heading}
+                  {study.title}
                 </h1>
               </Reveal>
 
@@ -137,7 +122,7 @@ export default function WorkDetail({ study }: CaseStudyDetailProps) {
                 <div className="mt-4 w-full overflow-hidden rounded-[22px] border border-white/5 bg-white/5 shadow-2xl backdrop-blur-xl">
                   <CaseStudyImage
                     src={heroImage}
-                    alt={study.title || study.heading}
+                    alt={study.title}
                     priority={true}
                   />
                 </div>
@@ -152,25 +137,12 @@ export default function WorkDetail({ study }: CaseStudyDetailProps) {
               viewport={revealViewport}
               className="space-y-16"
             >
-              {sections.map((section) => (
-                <section
-                  key={section.id}
-                  id={`section-${section.id}`}
-                  className="scroll-mt-24 border-t border-white/5 pt-12 first:border-t-0 first:pt-0"
-                >
-                  <h2 className={`${spaceGrotesk.className} mb-6 flex items-center gap-3 text-xl font-bold sm:text-2xl text-white`}>
-                    <span className="font-mono text-xs text-[#ef1f23]">
-                      {String(section.id).padStart(2, "0")}.
-                    </span>
-                    {section.title}
-                  </h2>
-
-                  <div
-                    className={`${styles.htmlRender} text-zinc-400 text-sm sm:text-base leading-relaxed space-y-4`}
-                    dangerouslySetInnerHTML={{ __html: section.htmlContent }}
-                  />
-                </section>
-              ))}
+              <article
+                key={cleanContent}
+                ref={indexContent}
+                className={`max-w-none ${styles.blogContent}`}
+                dangerouslySetInnerHTML={{ __html: cleanContent }}
+              />
 
               <BookDemoCallout />
             </motion.div>
